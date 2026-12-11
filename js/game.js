@@ -184,6 +184,7 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
             workspace.setup(container);
             workspace.canvas.addEventListener("click", this.onClickEvent.bind(this));
             workspace.canvas.addEventListener("touchstart", this.onTouchEvent.bind(this));
+            input.bindTouchEvents(workspace.canvas);
         }
 
         // Listens to click event.
@@ -195,7 +196,16 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
             // Some mobile devices simulate mouse clicks from touches. This avoids
             // double-click.
             e.preventDefault();
-            this.onClick(e.touches[0]);
+            const bounds = workspace.canvas.getBoundingClientRect();
+            const touch = Array.from(e.changedTouches).find(function (touch) {
+                return touch.clientX >= bounds.left &&
+                    touch.clientX <= bounds.right &&
+                    touch.clientY >= bounds.top &&
+                    touch.clientY <= bounds.bottom;
+            });
+            if (touch) {
+                this.onClick(touch);
+            }
         }
 
         onClick(e) {
