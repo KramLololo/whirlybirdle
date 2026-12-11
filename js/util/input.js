@@ -48,10 +48,18 @@ define(function () {
 
         // Set the position of wheel when touch starts.
         let wheel = null;
+        let touchIdentifier = null;
 
-        function pointFromTouch(e) {
-            const p = e.touches[0];
-            return {x: p.clientX, y: p.clientY};
+        function pointFromTouch(touch) {
+            return {x: touch.clientX, y: touch.clientY};
+        }
+
+        function isOnCanvas(touch, canvas) {
+            const bounds = canvas.getBoundingClientRect();
+            return touch.clientX >= bounds.left &&
+                touch.clientX <= bounds.right &&
+                touch.clientY >= bounds.top &&
+                touch.clientY <= bounds.bottom;
         }
 
         function deltaToAxis(delta) {
@@ -70,38 +78,67 @@ define(function () {
         return {
             // Set the position of wheel when touch starts.
             start: function (e) {
-                wheel = pointFromTouch(e);
+                if (wheel) {
+                    return;
+                }
+                const touch = Array.from(e.changedTouches).find(function (touch) {
+                    return isOnCanvas(touch, e.currentTarget);
+                });
+                if (!touch) {
+                    return;
+                }
+                wheel = pointFromTouch(touch);
+                touchIdentifier = touch.identifier;
                 clearAxis();
             },
             // Clear the position of wheel when touch ends.
-            end: function () {
+            end: function (e) {
+                const endedTouch = Array.from(e.changedTouches).some(function (touch) {
+                    return touch.identifier === touchIdentifier;
+                });
+                if (!endedTouch) {
+                    return;
+                }
                 wheel = null;
+                touchIdentifier = null;
                 clearAxis();
             },
             // Calculate how the user is steering the wheel.
             move: function (e) {
                 if (!wheel) {
-                    console.error("ontouchmove called, but there isn't a wheel!");
                     return;
                 }
-                const touch = pointFromTouch(e);
+                const touch = Array.from(e.touches).find(function (touch) {
+                    return touch.identifier === touchIdentifier;
+                });
+                if (!touch || !isOnCanvas(touch, e.currentTarget)) {
+                    clearAxis();
+                    return;
+                }
+                const point = pointFromTouch(touch);
                 const delta = {
-                    x: touch.x - wheel.x,
-                    y: touch.y - wheel.y,
+                    x: point.x - wheel.x,
+                    y: point.y - wheel.y,
                 };
                 axis.horizontal = deltaToAxis(delta.x);
                 axis.vertical = deltaToAxis(delta.y);
+            },
+            bind: function (canvas) {
+                canvas.addEventListener("touchstart", this.start);
+                canvas.addEventListener("touchmove", this.move);
+                canvas.addEventListener("touchend", this.end);
+                canvas.addEventListener("touchcancel", this.end);
             },
         };
     })();
 
     document.addEventListener("keydown", keyEvents.down);
     document.addEventListener("keyup", keyEvents.up);
-    document.addEventListener("touchstart", touchEvents.start);
-    document.addEventListener("touchmove", touchEvents.move);
-    document.addEventListener("touchend", touchEvents.end);
-
     return {
+        bindTouchEvents: function (canvas) {
+            touchEvents.bind(canvas);
+        },
+
         // Check whether there has been a Space key pressed.
         onSpace: function () {
             return this.onKey("Space");
