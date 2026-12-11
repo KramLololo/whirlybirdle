@@ -4,26 +4,17 @@ body {
     background: #e9e9ed;
 }
 
-#container {
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-user-drag: none;
-}
-
 #players {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: absolute;
+    width: 100vw;
+    display: flex;
+    justify-content: space-around;
 }
 
 #players iframe {
-    width: 100%;
-    height: 100%;
+    height: 100vh;
     border: 0;
     background: #e9e9ed;
-    touch-action: none;
 }
 
 .game {
