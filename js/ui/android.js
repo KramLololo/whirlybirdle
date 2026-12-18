@@ -1,6 +1,4 @@
-define(["ui/sprite", "util/input", "util/camera", "util/config",
-], function (Sprite, input, camera, config) {
-
+define(["ui/sprite"], Sprite => function createAndroid(config, camera, input) {
     const enableCheats = false;
     const cheatKey = "KeyZ";
 

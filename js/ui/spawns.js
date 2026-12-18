@@ -1,4 +1,5 @@
-define(["ui/pool", "util/config"], function (pool, config) {
+define(["ui/pool"], createPool => function createSpawns(config, camera) {
+    const pool = createPool(config, camera);
     const stairs = [];
 
     let current; // altitude
@@ -27,7 +28,7 @@ define(["ui/pool", "util/config"], function (pool, config) {
         // Param rhythm is used to synchronize some of the animations so
         // they don't seem off the beat. It can be passed in as frames
         // elapsed since game start.
-        update: function (deltaFrames, rhythm) {
+        update: function(deltaFrames, rhythm) {
             while (stairs[stairs.length - 1].hasEntered()) {
                 add();
             }
@@ -61,11 +62,11 @@ define(["ui/pool", "util/config"], function (pool, config) {
             return config.COLLIDE_TYPE_NONE;
         },
 
-        draw: function (ctx) {
+        draw: function(ctx) {
             stairs.forEach(it => it.draw(ctx));
         },
 
-        reset: function () {
+        reset: function() {
             pool.reset();
             init();
         }

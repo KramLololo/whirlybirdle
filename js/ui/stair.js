@@ -1,11 +1,11 @@
-define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, camera) {
+define(["ui/sprite"], Sprite => function createStairs(config, camera) {
     const sprites = {
         default: {
             src: "stair-default",
             stable: true,
             starter: true,
             upgradable: true,
-            instantiate: function (altitude) {
+            instantiate: function(altitude) {
                 return new StairDefault(altitude);
             }
         },
@@ -14,7 +14,7 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
             stable: true,
             starter: false,
             upgradable: false,
-            instantiate: function (altitude) {
+            instantiate: function(altitude) {
                 return new StairStealth(altitude);
             }
         },
@@ -28,7 +28,7 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
             stable: true,
             starter: true,
             upgradable: false,
-            instantiate: function (altitude) {
+            instantiate: function(altitude) {
                 return new StairFragile(altitude);
             }
         },
@@ -41,7 +41,7 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
             stable: true,
             starter: false,
             upgradable: true,
-            instantiate: function (altitude) {
+            instantiate: function(altitude) {
                 return new StairMoving(altitude);
             }
         },
@@ -58,7 +58,7 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
             stable: false,
             starter: true,
             upgradable: false,
-            instantiate: function (altitude) {
+            instantiate: function(altitude) {
                 return new StairCloud(altitude);
             }
         },
@@ -74,7 +74,7 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
             stable: false,
             starter: false,
             upgradable: false,
-            instantiate: function (altitude) {
+            instantiate: function(altitude) {
                 return new StairThorn(altitude);
             }
         },
@@ -89,7 +89,7 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
             stable: true,
             starter: false,
             upgradable: false,
-            instantiate: function (altitude) {
+            instantiate: function(altitude) {
                 return new StairSpring(altitude);
             }
         },
@@ -104,7 +104,7 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
             stable: false,
             starter: false,
             upgradable: false,
-            instantiate: function (altitude) {
+            instantiate: function(altitude) {
                 return new StairSlime(altitude);
             }
         },
@@ -120,29 +120,29 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
     };
 
     sprites.types = Object.keys(sprites);
-    sprites.randomType = function () {
+    sprites.randomType = function() {
         return sprites.types[Math.floor(sprites.types.length * Math.random())];
     };
 
     // Randomize the X position of the platforms.
-    const randomX = (function () {
-        const random = function (min, max) {
+    const randomX = (function() {
+        const random = function(min, max) {
             return Math.floor(Math.random() * (max - min + 1)) + min;
         }
 
-        return function (width) {
+        return function(width) {
             const spawnPadding = config.platformPadding;
             return random(spawnPadding, config.width - width - spawnPadding);
         };
     })();
 
     // Check if android movement intersects with a platform.
-    const movementIntersect = (function () {
+    const movementIntersect = (function() {
         function crossProduct(a, b, c) {
             return (a.x - c.x) * (b.y - c.y) - (a.y - c.y) * (b.x - c.x);
         }
 
-        return function (line, leftFoot, rightFoot) {
+        return function(line, leftFoot, rightFoot) {
             if (line.from.y > leftFoot.to.y || line.from.y < leftFoot.from.y) {
                 // y position of the stair is not between the movement.
                 return false;
@@ -178,7 +178,7 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
         };
     })();
 
-    const joggleDelta = function (duration, distance, rhythm) {
+    const joggleDelta = function(duration, distance, rhythm) {
         const mod = rhythm % (2 * duration);
         let k;
         if (mod < duration) {
@@ -298,8 +298,18 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
         advancedOnStairCheck(android) {
             const stairPosition = this.getRealPosition();
             const currentPositions = {
-                stair: {x: stairPosition.x, y: stairPosition.y, w: this.w, h: this.h},
-                android: {x: android.x, y: android.y, w: android.w, h: android.h},
+                stair: {
+                    x: stairPosition.x,
+                    y: stairPosition.y,
+                    w: this.w,
+                    h: this.h
+                },
+                android: {
+                    x: android.x,
+                    y: android.y,
+                    w: android.w,
+                    h: android.h
+                },
             };
 
             if (!this.previousPositions || android.velocity.y < 0) {
@@ -355,7 +365,10 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
         }
 
         getRealPosition() {
-            return {x: this.x, y: -this.altitude};
+            return {
+                x: this.x,
+                y: -this.altitude
+            };
         }
 
         requestCameraAttention() {
@@ -377,7 +390,8 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
 
         // Turn around after hit the border of the canvas.
         clampX() {
-            const min = 0, max = config.width - this.w;
+            const min = 0,
+                max = config.width - this.w;
             if (this.x <= min) {
                 this.x = min;
                 this.moveSpeed = -this.moveSpeed;
@@ -729,7 +743,7 @@ define(["ui/sprite", "util/config", "util/camera"], function (Sprite, config, ca
     return {
         sprites,
 
-        setLuckyMethod: function (fn) {
+        setLuckyMethod: function(fn) {
             if (typeof fn === "function") {
                 powerUps.lucky = fn;
             } else {

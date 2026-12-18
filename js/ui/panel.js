@@ -1,4 +1,4 @@
-define(["ui/sprite", "util/config"], function (Sprite, config) {
+define(["ui/sprite"], Sprite => function createPanel(config) {
     const spritesConfig = {
         restart: {
             src: "btn-restart",

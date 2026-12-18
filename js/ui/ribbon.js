@@ -1,4 +1,4 @@
-define(["ui/sprite", "util/camera", "util/config"], function (Sprite, camera, config) {
+define(["ui/sprite"], Sprite => function createRibbon(camera, config) {
     const sprite = {
         src: "ribbon",
     };

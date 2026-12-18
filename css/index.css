@@ -5,20 +5,16 @@ body {
 }
 
 #players {
-    position: absolute;
     width: 100vw;
+    height: 100vh;
     display: flex;
     justify-content: space-around;
-}
-
-#players iframe {
-    height: 100vh;
-    border: 0;
-    background: #e9e9ed;
+    align-items: center;
 }
 
 .game {
-    background: #faf7f3;
+    height: 100vh;
     border-radius: 16px;
+    background: #faf7f3;
     box-shadow: 0 0 10px #c3c3c3;
 }
