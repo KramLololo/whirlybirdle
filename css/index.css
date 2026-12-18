@@ -5,29 +5,16 @@ body {
 }
 
 #players {
-    display: grid;
-    grid-template-columns: repeat(var(--player-count, 2), minmax(0, 1fr));
     width: 100vw;
     height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-}
-
-.player {
-    display: grid;
-    place-items: center;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    touch-action: none;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
 }
 
 .game {
-    display: block;
-    max-width: 100%;
-    max-height: 100%;
-    background: #faf7f3;
+    height: 100vh;
     border-radius: 16px;
+    background: #faf7f3;
     box-shadow: 0 0 10px #c3c3c3;
-    touch-action: none;
 }

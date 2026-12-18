@@ -9,6 +9,7 @@ define(function () {
         enableFramerateCalibration: true,
         // Static exported values.
         static: {
+            gameAmount: 2,
             // How many frame does a power up last.
             powerUpDuration: 99,
             // The chance of the powerUp props appear on the platform.
@@ -52,7 +53,6 @@ define(function () {
             cameraShakeDeltaX: {value: 2, int: false},
             cameraShakeDeltaY: {value: 4, int: false},
         },
-        playerCount: 1,
         // Ratio as to the default values.
         ratio: 1,
         // Arrays of functions to call when there's been a resize event.
@@ -197,8 +197,8 @@ define(function () {
     };
 
     function resize() {
-        const playerWidth = window.innerWidth / settings.playerCount;
-        const availableHeight = Math.max(1, window.innerHeight - 20);
+        const playerWidth = window.innerWidth / settings.static.gameAmount;
+        const availableHeight = window.innerHeight - 20;
         const ratio = Math.min(
             playerWidth / settings.resizable.width.value,
             availableHeight / settings.resizable.height.value

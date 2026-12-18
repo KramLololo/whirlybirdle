@@ -1,16 +1,12 @@
 require(["game", "util/config"], function (Game, config) {
-    const players = ["Player 1", "Player 2"];
-    const playerHost = document.getElementById("players");
     const games = [];
+    const playerHost = document.getElementById("players");
 
-    config.setPlayerCount(players.length);
-    playerHost.style.setProperty("--player-count", players.length);
-    for (const title of players) {
-        const container = document.createElement("section");
-        container.classList.add("player");
-        container.setAttribute("aria-label", title);
-        playerHost.appendChild(container);
-        games.push(new Game(container));
+    for (let i = 0; i < config.gameAmount; i++) {
+        const player = document.createElement("div");
+        player.classList.add("player");
+        playerHost.appendChild(player);
+        games.push(new Game(player));
     }
 
     config.throttleFPS(now => {
