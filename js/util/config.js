@@ -52,10 +52,7 @@ define(function () {
             cameraShakeDeltaX: {value: 2, int: false},
             cameraShakeDeltaY: {value: 4, int: false},
         },
-        // Aspect ratio for mobiles varies. These are minimum and maximum values
-        // for the sake of playability.
-        minAspectRatio: 1040 / 600,
-        maxAspectRatio: 1160 / 600,
+        playerCount: 1,
         // Ratio as to the default values.
         ratio: 1,
         // Arrays of functions to call when there's been a resize event.
@@ -190,73 +187,44 @@ define(function () {
         }
     };
 
-    // Recalculate physics variables when resize.
-    window.addEventListener("resize", (function () {
-        settings.updateRatio = function (ratio) {
-            // Update all resizable values based on ratio.
-            this.ratio = ratio;
-            for (const [key, value] of Object.entries(this.resizable)) {
-                if (value.int) {
-                    exports[key] = Math.round(value.value * ratio);
-                } else {
-                    exports[key] = value.value * ratio;
-                }
-            }
-        };
+    settings.updateRatio = function (ratio) {
+        this.ratio = ratio;
+        for (const [key, value] of Object.entries(this.resizable)) {
+            exports[key] = value.int ?
+                Math.round(value.value * ratio) :
+                value.value * ratio;
+        }
+    };
 
-        function measure4Mobile() {
-            let aspectRatio = window.innerHeight / window.innerWidth;
-            if (aspectRatio < settings.minAspectRatio) {
-                aspectRatio = settings.minAspectRatio;
-            } else if (aspectRatio > settings.maxAspectRatio) {
-                aspectRatio = settings.maxAspectRatio;
-            }
-            const referringWidth = settings.resizable.width.value;
-            const referringHeight = referringWidth * aspectRatio;
+    function resize() {
+        const playerWidth = window.innerWidth / settings.playerCount;
+        const availableHeight = Math.max(1, window.innerHeight - 20);
+        const ratio = Math.min(
+            playerWidth / settings.resizable.width.value,
+            availableHeight / settings.resizable.height.value
+        );
+        exports.wholeScreen = false;
+        settings.updateRatio(ratio);
 
-            settings.updateRatio(window.innerHeight / referringHeight);
-
-            // For mobile users, canvas should fit to the whole screen.
-            if (window.innerWidth < window.innerHeight) {
-                // Only expand the width when in portrait mode.
-                exports.width = window.innerWidth;
-                exports.wholeScreen = true;
-            }
-            exports.height = window.innerHeight;
-            exports.moveVelocity = settings.resizable.moveVelocity.value *
-                (exports.width / referringWidth);
+        for (const fn of settings.resizer) {
+            fn();
         }
 
-        function measure4Desktop() {
-            const padding = window.innerHeight < 1100 ? 10 : 54;
-            const ratioVertical = (window.innerHeight - padding) / settings.resizable.height.value;
-            const ratioHorizontal = window.innerWidth / settings.resizable.width.value;
+        console.log(`Window: (${window.innerWidth}, ${window.innerHeight}), ` +
+            `Canvas: (${exports.width}, ${exports.height}), ` +
+            `Players: ${settings.playerCount}, Ratio: ${settings.ratio.toFixed(4)}`);
+    }
 
-            settings.updateRatio(Math.min(ratioVertical, ratioHorizontal));
+    exports.setPlayerCount = function (count) {
+        if (!Number.isInteger(count) || count < 1) {
+            throw new RangeError("Player count must be a positive integer");
         }
-
-        function resize() {
-            exports.wholeScreen = false;
-
-            if (checkMobile()) {
-                measure4Mobile();
-            } else {
-                measure4Desktop();
-            }
-
-            // Notify relevant parties.
-            for (const fn of settings.resizer) {
-                fn();
-            }
-
-            console.log(`Window: (${window.innerWidth}, ${window.innerHeight}), ` +
-                `Canvas: (${exports.width}, ${exports.height}), ` +
-                `Ratio: ${settings.ratio.toFixed(4)}`);
-        }
-
+        settings.playerCount = count;
         resize();
-        return resize;
-    })());
+    };
+
+    window.addEventListener("resize", resize);
+    resize();
 
     return exports;
 });
