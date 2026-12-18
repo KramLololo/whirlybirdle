@@ -218,7 +218,7 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
                 case pages.HOME:
                 case pages.GAME_OVER:
                     this.panel.update(deltaFrames);
-                    if (this.input.onSpace()) {
+                    if (this.input.isSpaceTapped()) {
                         this.restart();
                     }
                     break;

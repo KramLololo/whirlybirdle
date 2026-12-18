@@ -6,24 +6,23 @@ define(() => function createInput(canvas) {
         down: {"KeyD": true, "ArrowDown": true},
     };
     const keys = {};
-    const keyboardAxis = {horizontal: 0, vertical: 0};
-    const pointerAxis = {horizontal: 0, vertical: 0};
+    const axis = {horizontal: 0, vertical: 0};
     const wheelRadius = 50;
     let pointerId = null;
     let wheel = null;
 
     function onKey(e, flag) {
         if (keycodes.left[e.code]) {
-            keyboardAxis.horizontal = flag ? -1 : 0;
+            axis.horizontal = flag ? -1 : 0;
         }
-        if (keycodes.right[e.code]) {
-            keyboardAxis.horizontal = flag ? 1 : 0;
+        else if (keycodes.right[e.code]) {
+            axis.horizontal = flag ? 1 : 0;
         }
-        if (keycodes.up[e.code]) {
-            keyboardAxis.vertical = flag ? -1 : 0;
+        else if (keycodes.up[e.code]) {
+            axis.vertical = flag ? -1 : 0;
         }
-        if (keycodes.down[e.code]) {
-            keyboardAxis.vertical = flag ? 1 : 0;
+        else if (keycodes.down[e.code]) {
+            axis.vertical = flag ? 1 : 0;
         }
         if (!e.repeat) {
             keys[e.code] = flag;
@@ -37,8 +36,8 @@ define(() => function createInput(canvas) {
     function clearPointer() {
         pointerId = null;
         wheel = null;
-        pointerAxis.horizontal = 0;
-        pointerAxis.vertical = 0;
+        axis.horizontal = 0;
+        axis.vertical = 0;
     }
 
     function onPointerDown(e) {
@@ -61,8 +60,8 @@ define(() => function createInput(canvas) {
             return;
         }
         e.preventDefault();
-        pointerAxis.horizontal = deltaToAxis(e.clientX - wheel.x);
-        pointerAxis.vertical = deltaToAxis(e.clientY - wheel.y);
+        axis.horizontal = deltaToAxis(e.clientX - wheel.x);
+        axis.vertical = deltaToAxis(e.clientY - wheel.y);
     }
 
     function onPointerUp(e) {
@@ -80,23 +79,17 @@ define(() => function createInput(canvas) {
     canvas.addEventListener("lostpointercapture", onPointerUp);
 
     return {
-        onSpace: function() {
-            return this.onKey("Space");
-        },
-        onKey: function(code) {
+        isKeyTapped(code) {
             if (keys[code]) {
                 keys[code] = false;
                 return true;
             }
             return false;
         },
-        horizontalAxis: function() {
-            return pointerId === null ? keyboardAxis.horizontal :
-                pointerAxis.horizontal;
+        isSpaceTapped() {
+            return this.isKeyTapped("Space");
         },
-        verticalAxis: function() {
-            return pointerId === null ? keyboardAxis.vertical :
-                pointerAxis.vertical;
-        }
+        horizontalAxis: () => axis.horizontal, // [-1; 0): left, 0: none, (0; 1]: right
+        verticalAxis: () => axis.vertical // [-1; 0): down, 0: none, (0; 1]: up
     };
 });
