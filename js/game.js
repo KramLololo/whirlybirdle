@@ -8,7 +8,29 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
         GAME_OVER: "over",
     };
 
-    function createTitleBar(playerId) {
+    function loadBestScore() {
+        const scores = [Number(localStorage.getItem("best")) || 0];
+        const legacyKeys = [];
+
+        for (let i = 0; i < localStorage.length; ++i) {
+            const key = localStorage.key(i);
+            if (key && key.indexOf("best-") === 0) {
+                legacyKeys.push(key);
+                scores.push(Number(localStorage.getItem(key)) || 0);
+            }
+        }
+
+        const value = Math.max.apply(Math, scores);
+        if (legacyKeys.length) {
+            localStorage.setItem("best", value);
+            legacyKeys.forEach(key => localStorage.removeItem(key));
+        }
+        return value;
+    }
+
+    const bestScore = {value: loadBestScore()};
+
+    function createTitleBar() {
         const fpsText = {
             x: 0, y: 0, w: 0, h: 0,
             clickBox: {x: 0, y: 0, w: 0, h: 0},
@@ -17,9 +39,6 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
             clickCount: 0,
             lastClickTime: 0,
         };
-        const key = `best-${playerId}`;
-        const legacyBest = localStorage.getItem("best");
-
         fpsText.isClickingMe = function (point) {
             return point.x > this.clickBox.x &&
                 point.x < this.clickBox.x + this.clickBox.w &&
@@ -53,14 +72,15 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
             this.lastClickTime = now;
         };
 
-        const storedBest = localStorage.getItem(key) || legacyBest;
         const titleBar = {
             score: 0,
-            bestScore: storedBest ? Number(storedBest) : 0,
+            get bestScore() {
+                return bestScore.value;
+            },
             updateBestScore: function () {
-                if (this.score > this.bestScore) {
-                    this.bestScore = this.score;
-                    localStorage.setItem(key, this.bestScore);
+                if (this.score > bestScore.value) {
+                    bestScore.value = this.score;
+                    localStorage.setItem("best", bestScore.value);
                 }
             },
             draw: function (ctx) {
@@ -140,8 +160,7 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
     }
 
     return class Game {
-        constructor(container, playerId) {
-            this.playerId = playerId;
+        constructor(container) {
             this.page = pages.HOME;
             this.frames = 0;
             this.gameOverAt = 0;
@@ -153,7 +172,7 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
             this.platforms = createSpawns(config, this.camera);
             this.ribbon = createRibbon(this.camera, config);
             this.panel = createPanel(config);
-            this.titleBar = createTitleBar(playerId);
+            this.titleBar = createTitleBar();
 
             this.workspace.canvas.addEventListener(
                 "pointerdown", this.onPointerDown.bind(this)
@@ -211,6 +230,9 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
         updateGame(deltaFrames) {
             this.android.update(deltaFrames);
             this.platforms.update(deltaFrames, this.frames);
+            if (this.ribbon.bestScore !== this.titleBar.bestScore) {
+                this.ribbon.setBestScore(this.titleBar.bestScore);
+            }
             this.ribbon.update();
             this.titleBar.score = config.altitudeToScore(this.android.maxAltitude);
 

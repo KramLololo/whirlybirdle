@@ -1,4 +1,4 @@
-Now includes two side-by-side games for multiplayer enjoyment on the classroom ViewBoard™. Each game runs in the same page and supports simultaneous touch input. To add another screen, add a player with a unique ID to the `players` list in `js/main.js`.
+Now includes two side-by-side games for multiplayer enjoyment on the classroom ViewBoard™. Each screen runs in the same page with independent touch input, while all screens share one high score. To add another screen, add a title to the `players` list in `js/main.js`.
 
 > # Whirlybird
 >
