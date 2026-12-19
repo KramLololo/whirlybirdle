@@ -1,5 +1,6 @@
-define(["ui/stair"], createStairs => function createPool(config, camera) {
-    const stair = createStairs(config, camera);
+define(["ui/stair", "util/config"], (createStairs, config) => 
+function createPool(camera) {
+    const stair = createStairs(camera);
     const sprites = stair.sprites;
 
     // The pool maintains all sorts of platforms so that they won't be
@@ -12,7 +13,7 @@ define(["ui/stair"], createStairs => function createPool(config, camera) {
         }
 
         return {
-            retrieve: function(type, altitude) {
+            retrieve(type, altitude) {
                 const cached = pool[type];
                 // find recyclable
                 for (const it of cached) {
@@ -27,12 +28,12 @@ define(["ui/stair"], createStairs => function createPool(config, camera) {
                 // console.log("pool appended", type, cached.length);
                 return append;
             },
-            disableAll: function() {
+            disableAll() {
                 Object.values(pool).forEach(arr => {
                     arr.forEach(it => it.disable());
                 });
             },
-        }
+        };
     })();
 
     // Randomizer yields random platforms while maintaining playability.
@@ -86,29 +87,29 @@ define(["ui/stair"], createStairs => function createPool(config, camera) {
         }
 
         return {
-            get: function() {
+            get() {
                 let next;
                 do {
                     next = sprites.randomType();
-                } while (!stairAcceptable(next))
+                } while (!stairAcceptable(next));
                 ++stairCount;
                 return next;
             },
 
-            clear: function() {
+            clear() {
                 stairCount = 0;
                 while (previousStairs.length) {
                     previousStairs.pop();
                 }
             },
 
-            mightWantToSlowThingsDown: function() {
+            mightWantToSlowThingsDown() {
                 return stairCount < startUpBonus * 2;
             }
-        }
+        };
     })();
 
-    stair.setLuckyMethod(function() {
+    stair.setLuckyMethod(() => {
         if (randomizer.mightWantToSlowThingsDown()) {
             return false;
         }
@@ -116,11 +117,9 @@ define(["ui/stair"], createStairs => function createPool(config, camera) {
     });
 
     return {
-        retrieve: function(altitude) {
-            return platformPool.retrieve(randomizer.get(), altitude);
-        },
+        retrieve: altitude => platformPool.retrieve(randomizer.get(), altitude),
 
-        reset: function() {
+        reset() {
             platformPool.disableAll();
             randomizer.clear();
         }

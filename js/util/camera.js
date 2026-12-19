@@ -1,4 +1,4 @@
-define(() => function createCamera(config) {
+define(["util/config"], config => function createCamera() {
     let width, height;
 
     const focal = {x: 0, y: 0};
@@ -37,7 +37,7 @@ define(() => function createCamera(config) {
     function relativePosition(point) {
         return {
             x: point.x - focal.x + width / 2,
-            y: point.y - focal.y + height / 2,
+            y: point.y - focal.y + height / 2
         };
     }
 
@@ -47,26 +47,22 @@ define(() => function createCamera(config) {
     return {
         // The point parameters in follow(), focus(), and moveTo() are all
         // absolute positions.
-        follow: function(point) {
+        follow(point) {
             lookAt(point);
             return relativePosition(point);
         },
-        focus: function(point) {
-            return relativePosition(point);
-        },
-        moveTo: function(point) {
+        focus: point => relativePosition(point),
+        moveTo(point) {
             focal.x = point.x;
             focal.y = point.y;
             return relativePosition(point);
         },
 
         // Is view capturable by camera.
-        canFitIn: function(relativePos) {
-            return relativePos.x >= 0 && relativePos.x < width &&
-                relativePos.y >= 0 && relativePos.y < height;
-        },
+        canFitIn: relativePos => relativePos.x >= 0 && relativePos.x < width &&
+            relativePos.y >= 0 && relativePos.y < height,
 
-        prepareShake: function() {
+        prepareShake() {
             focal.focal = {
                 x: focal.x,
                 y: focal.y
@@ -76,7 +72,7 @@ define(() => function createCamera(config) {
         },
 
         // Shake the camera at a certain range.
-        shake: function(deltaFrames) {
+        shake(deltaFrames) {
             if (!focal.isShaking) {
                 return;
             }

@@ -1,11 +1,12 @@
-define(["ui/sprite"], Sprite => function createStairs(config, camera) {
+define(["ui/sprite", "util/config"], (Sprite, config) =>
+function createStairs(camera) {
     const sprites = {
         default: {
             src: "stair-default",
             stable: true,
             starter: true,
             upgradable: true,
-            instantiate: function(altitude) {
+            instantiate(altitude) {
                 return new StairDefault(altitude);
             }
         },
@@ -14,7 +15,7 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
             stable: true,
             starter: false,
             upgradable: false,
-            instantiate: function(altitude) {
+            instantiate(altitude) {
                 return new StairStealth(altitude);
             }
         },
@@ -23,12 +24,12 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
             animSrc: [
                 "stair-fragile-collapse-1",
                 "stair-fragile-collapse-2",
-                "stair-fragile-collapse-3",
+                "stair-fragile-collapse-3"
             ],
             stable: true,
             starter: true,
             upgradable: false,
-            instantiate: function(altitude) {
+            instantiate(altitude) {
                 return new StairFragile(altitude);
             }
         },
@@ -36,12 +37,12 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
             src: "stair-moving-1",
             animSrc: [
                 "stair-moving-1",
-                "stair-moving-2",
+                "stair-moving-2"
             ],
             stable: true,
             starter: false,
             upgradable: true,
-            instantiate: function(altitude) {
+            instantiate(altitude) {
                 return new StairMoving(altitude);
             }
         },
@@ -53,12 +54,12 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
                 "stair-cloud-collapse-3",
                 "stair-cloud-collapse-4",
                 "stair-cloud-collapse-5",
-                "stair-cloud-collapse-6",
+                "stair-cloud-collapse-6"
             ],
             stable: false,
             starter: true,
             upgradable: false,
-            instantiate: function(altitude) {
+            instantiate(altitude) {
                 return new StairCloud(altitude);
             }
         },
@@ -69,12 +70,12 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
                 "stair-thorn-2",
                 "stair-thorn-3",
                 "stair-thorn-4",
-                "stair-thorn-1",
+                "stair-thorn-1"
             ],
             stable: false,
             starter: false,
             upgradable: false,
-            instantiate: function(altitude) {
+            instantiate(altitude) {
                 return new StairThorn(altitude);
             }
         },
@@ -84,12 +85,12 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
                 "stair-spring-bounce-1",
                 "stair-spring-bounce-2",
                 "stair-spring-bounce-3",
-                "stair-spring-bounce-4",
+                "stair-spring-bounce-4"
             ],
             stable: true,
             starter: false,
             upgradable: false,
-            instantiate: function(altitude) {
+            instantiate(altitude) {
                 return new StairSpring(altitude);
             }
         },
@@ -99,12 +100,12 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
                 "stair-slime-1",
                 "stair-slime-2",
                 "stair-slime-3",
-                "stair-slime-1",
+                "stair-slime-1"
             ],
             stable: false,
             starter: false,
             upgradable: false,
-            instantiate: function(altitude) {
+            instantiate(altitude) {
                 return new StairSlime(altitude);
             }
         },
@@ -114,19 +115,17 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
         animSrc: [
             "power-up-1",
             "power-up-2",
-            "power-up-3",
+            "power-up-3"
         ],
         lucky: () => false,
     };
 
     sprites.types = Object.keys(sprites);
-    sprites.randomType = function() {
-        return sprites.types[Math.floor(sprites.types.length * Math.random())];
-    };
+    sprites.randomType = () => sprites.types[Math.floor(sprites.types.length * Math.random())];
 
     // Randomize the X position of the platforms.
     const randomX = (function() {
-        const random = function(min, max) {
+        function random(min, max) {
             return Math.floor(Math.random() * (max - min + 1)) + min;
         }
 
@@ -178,7 +177,7 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
         };
     })();
 
-    const joggleDelta = function(duration, distance, rhythm) {
+    function joggleDelta(duration, distance, rhythm) {
         const mod = rhythm % (2 * duration);
         let k;
         if (mod < duration) {
@@ -187,7 +186,7 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
             k = 1 - rhythm % duration / duration;
         }
         return k * distance;
-    };
+    }
 
     class PowerUp extends Sprite {
         constructor() {
@@ -743,12 +742,8 @@ define(["ui/sprite"], Sprite => function createStairs(config, camera) {
     return {
         sprites,
 
-        setLuckyMethod: function(fn) {
-            if (typeof fn === "function") {
-                powerUps.lucky = fn;
-            } else {
-                console.error("fn should be of type function", fn);
-            }
+        setLuckyMethod(fn) {
+            powerUps.lucky = fn;
         }
     };
 });

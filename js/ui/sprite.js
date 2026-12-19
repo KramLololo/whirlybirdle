@@ -1,4 +1,4 @@
-define(["util/config"], function (config) {
+define(["util/config"], config => {
     // If pack is set to true, sprites will be loaded from a singular sprite
     // sheet. Otherwise the images are loaded separately.
     const pack = true;
@@ -155,7 +155,7 @@ define(["util/config"], function (config) {
     })();
 
     // Get the position and dimension config of a sprite.
-    spriteSheet.get = function (src) {
+    spriteSheet.get = function(src) {
         return this.conf[src];
     };
 

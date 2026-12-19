@@ -1,14 +1,9 @@
-define(["ui/sprite"], Sprite => function createPanel(config) {
+define(["ui/sprite", "util/config"], (Sprite, config) =>
+function createPanel() {
     const spritesConfig = {
-        restart: {
-            src: "btn-restart",
-        },
-        icOk: {
-            src: "ic-ok",
-        },
-        icCaution: {
-            src: "ic-caution",
-        },
+        restart: {src: "btn-restart"},
+        icOk: {src: "ic-ok"},
+        icCaution: {src: "ic-caution"},
         egOk: {
             src: "eg-ok-1",
             animSrc: [
@@ -19,7 +14,7 @@ define(["ui/sprite"], Sprite => function createPanel(config) {
                 "eg-ok-5",
                 "eg-ok-6",
                 "eg-ok-7",
-            ],
+            ]
         },
         egCaution: {
             src: "eg-caution-1",
@@ -35,8 +30,8 @@ define(["ui/sprite"], Sprite => function createPanel(config) {
                 "eg-caution-9",
                 "eg-caution-10",
                 "eg-caution-11",
-            ],
-        },
+            ]
+        }
     };
 
     const sprites = {};
@@ -64,7 +59,7 @@ define(["ui/sprite"], Sprite => function createPanel(config) {
         const gapVertical2 = config.relativePixel(60); // gap between ic-ok and eg-ok
         const gapVertical3 = config.relativePixel(140); // gap between eg-ok and restart
         const groupHeight = sprites.restart.h + sprites.icOk.h + sprites.egOk.h +
-            gapVertical1 + gapVertical2 + gapVertical3;
+            + gapVertical1 + gapVertical2 + gapVertical3;
         const groupWidth = sprites.egOk.w + sprites.egCaution.w + gapHorizontal;
         const top = Math.floor((config.height - groupHeight) / 2);
         const animClipDuration = 6;

@@ -1,12 +1,9 @@
-define(["ui/sprite"], Sprite => function createRibbon(camera, config) {
-    const sprite = {
-        src: "ribbon",
-    };
-
+define(["ui/sprite", "util/config"], (Sprite, config) =>
+function createRibbon(camera) {
     // Ribbon renders while near highest altitude (best score).
     class Ribbon extends Sprite {
         constructor() {
-            super(sprite.src);
+            super("ribbon");
             this.init();
         }
 

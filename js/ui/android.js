@@ -1,4 +1,5 @@
-define(["ui/sprite"], Sprite => function createAndroid(config, camera, input) {
+define(["ui/sprite", "util/config"], (Sprite, config) =>
+function createAndroid(input, camera) {
     const enableCheats = false;
     const cheatKey = "KeyZ";
 
@@ -10,17 +11,17 @@ define(["ui/sprite"], Sprite => function createAndroid(config, camera, input) {
                 src: [
                     "android-power-up-1",
                     "android-power-up-2",
-                    "android-power-up-3",
+                    "android-power-up-3"
                 ],
                 flip: [
                     "android-power-up-flip-1",
                     "android-power-up-flip-2",
-                    "android-power-up-flip-3",
-                ],
+                    "android-power-up-flip-3"
+                ]
             },
             fall: [
                 "android-fall-1",
-                "android-fall-2",
+                "android-fall-2"
             ],
             hurt: [
                 "android-hurt-1",
@@ -30,16 +31,16 @@ define(["ui/sprite"], Sprite => function createAndroid(config, camera, input) {
                 "android-hurt-5",
                 "android-hurt-6",
                 "android-hurt-7",
-                "android-hurt-8",
-            ],
-        },
+                "android-hurt-8"
+            ]
+        }
     };
 
     const status = {
         DEFAULT: "default",
         POWERING: "powering",
         HURTING: "hurting",
-        FALLING: "falling",
+        FALLING: "falling"
     };
 
     class Android extends Sprite {
@@ -109,7 +110,7 @@ define(["ui/sprite"], Sprite => function createAndroid(config, camera, input) {
         getRealCenterPosition() {
             return {
                 x: this.x + this.w / 2,
-                y: -this.altitude,
+                y: -this.altitude
             };
         }
 
@@ -182,9 +183,6 @@ define(["ui/sprite"], Sprite => function createAndroid(config, camera, input) {
                     this.animFall.update(deltaFrames);
                     this.applyVerticalMovement(deltaFrames, config.gravity);
                     break;
-                default:
-                    console.error("Unknown android status", this.staus);
-                    break;
             }
         }
 
@@ -228,17 +226,17 @@ define(["ui/sprite"], Sprite => function createAndroid(config, camera, input) {
                 y: Math.min(
                     config.maxFallingVelocity,
                     this.velocity.y + config.gravity * deltaFrames,
-                ),
+                )
             };
             const currentCenterPosition = this.getRealCenterPosition();
             const currentPosition = {
                 x: currentCenterPosition.x - this.w / 2,
-                y: currentCenterPosition.y - this.h / 2,
+                y: currentCenterPosition.y - this.h / 2
             };
             const nextPosition = {
                 x: currentPosition.x + nextVelocity.x * deltaFrames,
                 y: currentPosition.y + (this.velocity.y + nextVelocity.y) / 2 *
-                    deltaFrames,
+                    deltaFrames
             };
             return {
                 x: nextPosition.x,
@@ -272,8 +270,6 @@ define(["ui/sprite"], Sprite => function createAndroid(config, camera, input) {
                     break;
                 case status.FALLING:
                     this.animFall.drawClip(ctx);
-                    break;
-                default:
                     break;
             }
 
