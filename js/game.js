@@ -1,6 +1,7 @@
-define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
-    "util/input", "util/camera"], function (createAndroid, createSpawns,
-    createRibbon, createPanel, config, createInput, createCamera
+define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "ui/titlebar",
+    "util/config", "util/input", "util/camera", "util/highscore"],
+    function(createAndroid, createSpawns, createRibbon, createPanel,
+    createTitleBar, config, createInput, createCamera, highscore
 ) {
     const pages = {
         HOME: "home",
@@ -8,155 +9,37 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
         GAME_OVER: "over",
     };
 
-    function loadBestScore() {
-        const scores = [Number(localStorage.getItem("best")) || 0];
-        const legacyKeys = [];
+    class Workspace {
+        constructor(container) {
+            this.canvas = document.createElement("canvas");
+            this.canvas.classList.add("game");
+            this.canvas.width = config.width;
+            this.canvas.height = config.height;
+            this.context = this.canvas.getContext("2d");
 
-        for (let i = 0; i < localStorage.length; ++i) {
-            const key = localStorage.key(i);
-            if (key && key.indexOf("best-") === 0) {
-                legacyKeys.push(key);
-                scores.push(Number(localStorage.getItem(key)) || 0);
-            }
+            container.appendChild(this.canvas);
+            this.sizeCanvas();
+            this.enableRetinaDisplay();
+
+            config.registerResizeEvent(() => {
+                this.sizeCanvas();
+                this.enableRetinaDisplay();
+            });
         }
 
-        const value = Math.max.apply(Math, scores);
-        if (legacyKeys.length) {
-            localStorage.setItem("best", value);
-            legacyKeys.forEach(key => localStorage.removeItem(key));
-        }
-        return value;
-    }
-
-    const bestScore = {value: loadBestScore()};
-
-    function createTitleBar() {
-        const fpsText = {
-            x: 0, y: 0, w: 0, h: 0,
-            clickBox: {x: 0, y: 0, w: 0, h: 0},
-            clickInterval: 600,
-            clickStreak: 6,
-            clickCount: 0,
-            lastClickTime: 0,
-        };
-        fpsText.isClickingMe = function (point) {
-            return point.x > this.clickBox.x &&
-                point.x < this.clickBox.x + this.clickBox.w &&
-                point.y > this.clickBox.y &&
-                point.y < this.clickBox.y + this.clickBox.h;
-        };
-        fpsText.strikethrough = function (ctx) {
-            ctx.strokeStyle = ctx.fillStyle;
-            ctx.strokeRect(this.x, this.y + this.h / 2, this.w, 1);
-        };
-        fpsText.onClick = function (point) {
-            if (!this.isClickingMe(point)) {
-                return;
-            }
-            const now = performance.now();
-            if (!this.lastClickTime) {
-                this.lastClickTime = now;
-                this.clickCount = 1;
-                return;
-            }
-            if (now - this.lastClickTime < this.clickInterval) {
-                if (++this.clickCount >= this.clickStreak) {
-                    this.clickCount = 0;
-                    const flag = config.toggleFramerateCalibration();
-                    alert((flag ? "Enabled" : "Disabled") +
-                        " framerate calibration.");
-                }
-            } else {
-                this.clickCount = 1;
-            }
-            this.lastClickTime = now;
-        };
-
-        const titleBar = {
-            score: 0,
-            get bestScore() {
-                return bestScore.value;
-            },
-            updateBestScore: function () {
-                if (this.score > bestScore.value) {
-                    bestScore.value = this.score;
-                    localStorage.setItem("best", bestScore.value);
-                }
-            },
-            draw: function (ctx) {
-                const paddingTop = config.relativePixel(60);
-                const paddingLeft = config.relativePixel(40);
-                const fontSize = config.fontSize(20);
-
-                ctx.fillStyle = "#555";
-                ctx.font = `${fontSize}px Arial`;
-                ctx.textBaseline = "bottom";
-                ctx.textAlign = "left";
-                ctx.clearRect(0, 0, config.width,
-                    paddingTop + config.relativePixel(5));
-                ctx.fillText(
-                    `Score: ${Math.floor(this.score)}    Best: ${Math.floor(this.bestScore)}`,
-                    paddingLeft, paddingTop
-                );
-                ctx.textAlign = "right";
-                ctx.fillText(`FPS: ${config.fps}`,
-                    config.width - paddingLeft, paddingTop);
-                if (!fpsText.w) {
-                    fpsText.w = ctx.measureText("FPS: 00").width;
-                    fpsText.x = config.width - paddingLeft - fpsText.w;
-                    fpsText.h = config.relativePixel(24);
-                    fpsText.y = paddingTop - fpsText.h;
-                    const pad = fpsText.h;
-                    fpsText.clickBox = {
-                        x: fpsText.x - pad,
-                        y: fpsText.y - pad,
-                        w: fpsText.w + pad * 2,
-                        h: fpsText.h + pad * 2,
-                    };
-                }
-                if (!config.hasEnabledFramerateCalibration()) {
-                    fpsText.strikethrough(ctx);
-                }
-            },
-            onClick(point) {
-                fpsText.onClick(point);
-            },
-        };
-
-        config.registerResizeEvent(() => fpsText.w = 0);
-        return titleBar;
-    }
-
-    function createWorkspace(container) {
-        const workspace = {canvas: null, context: null};
-
-        function sizeCanvas() {
-            workspace.canvas.style.width = config.width + "px";
-            workspace.canvas.style.height = config.height + "px";
+        sizeCanvas() {
+            this.canvas.style.width = config.width + "px";
+            this.canvas.style.height = config.height + "px";
+            //this.canvas.width = config.width;
+            //this.canvas.height = config.height;
         }
 
-        function enableRetinaDisplay() {
-            workspace.canvas.width = config.width * devicePixelRatio;
-            workspace.canvas.height = config.height * devicePixelRatio;
-            workspace.context.scale(devicePixelRatio, devicePixelRatio);
-            workspace.context.imageSmoothingEnabled = false;
+        enableRetinaDisplay() {
+            this.canvas.width = config.width * devicePixelRatio;
+            this.canvas.height = config.height * devicePixelRatio;
+            this.context.scale(devicePixelRatio, devicePixelRatio);
+            this.context.imageSmoothingEnabled = false;
         }
-
-        workspace.canvas = document.createElement("canvas");
-        workspace.canvas.width = config.width;
-        workspace.canvas.height = config.height;
-        workspace.canvas.classList.add("game");
-        workspace.context = workspace.canvas.getContext("2d");
-        container.appendChild(workspace.canvas);
-        sizeCanvas();
-        enableRetinaDisplay();
-
-        config.registerResizeEvent(function () {
-            sizeCanvas();
-            enableRetinaDisplay();
-        });
-
-        return workspace;
     }
 
     return class Game {
@@ -165,13 +48,13 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
             this.frames = 0;
             this.gameOverAt = 0;
 
-            this.workspace = createWorkspace(container);
+            this.workspace = new Workspace(container);
             this.input = createInput(this.workspace.canvas);
-            this.camera = createCamera(config);
-            this.android = createAndroid(config, this.camera, this.input);
-            this.platforms = createSpawns(config, this.camera);
-            this.ribbon = createRibbon(this.camera, config);
-            this.panel = createPanel(config);
+            this.camera = createCamera();
+            this.android = createAndroid(this.input, this.camera);
+            this.platforms = createSpawns(this.camera);
+            this.ribbon = createRibbon(this.camera);
+            this.panel = createPanel();
             this.titleBar = createTitleBar();
 
             this.workspace.canvas.addEventListener(
@@ -198,7 +81,6 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
             this.titleBar.score = 0;
             this.android.reset();
             this.platforms.reset();
-            this.ribbon.setBestScore(this.titleBar.bestScore);
         }
 
         update(deltaFrames) {
@@ -222,17 +104,12 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
                         this.restart();
                     }
                     break;
-                default:
-                    break;
             }
         }
 
         updateGame(deltaFrames) {
             this.android.update(deltaFrames);
             this.platforms.update(deltaFrames, this.frames);
-            if (this.ribbon.bestScore !== this.titleBar.bestScore) {
-                this.ribbon.setBestScore(this.titleBar.bestScore);
-            }
             this.ribbon.update();
             this.titleBar.score = config.altitudeToScore(this.android.maxAltitude);
 
@@ -259,8 +136,6 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
                     this.android.fall();
                     this.showGameOver(50);
                     break;
-                default:
-                    break;
             }
         }
 
@@ -280,15 +155,13 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "util/config",
                 case pages.GAME_OVER:
                     this.panel.draw(context, "GAME OVER");
                     break;
-                default:
-                    break;
             }
             this.titleBar.draw(context);
         }
 
         showGameOver(delay = 0) {
             this.gameOverAt = this.frames + delay;
-            this.titleBar.updateBestScore();
+            highscore.offerNew(this.titleBar.score);
         }
 
         isPlaningGameOver() {

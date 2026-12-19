@@ -22,5 +22,5 @@ Jump on the platforms, avoid the traps and see how much higher you can get.
 >
 > ### Framerate Calibration
 >
-> Enabled by default. Click FPS text 6 times in a row to toggle this feature. When disabled, the game speed will be
+> Enabled by default. Click FPS text ~~6 times in a row~~ to toggle this feature. When disabled, the game speed will be
 frame-based rather than time-based, allowing you to play on a low FPS machine in slow motion.

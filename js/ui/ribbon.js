@@ -1,25 +1,23 @@
-define(["ui/sprite", "util/config"], (Sprite, config) =>
-function createRibbon(camera) {
+define(["ui/sprite", "util/config", "util/highscore"],
+    (Sprite, config, highscore) => function createRibbon(camera) {
     // Ribbon renders while near highest altitude (best score).
     class Ribbon extends Sprite {
         constructor() {
             super("ribbon");
-            this.init();
+
+            this.updateDimensions();
+
+            config.registerResizeEvent(() => this.updateDimensions());
+            highscore.registerNewHighscoreCallback(() => this.updateAltitutde());
         }
 
-        init() {
-            this.bestScore = 0;
-            this.altitude = 0;
+        updateDimensions() {
             this.w = config.width;
-            config.registerResizeEvent(() => {
-                this.w = config.width;
-                this.altitude = config.scoreToAltitude(this.bestScore);
-            });
+            this.updateAltitutde(highscore.highscore);
         }
 
-        setBestScore(best) {
-            this.bestScore = best;
-            this.altitude = config.scoreToAltitude(best);
+        updateAltitutde(highscore) {
+            this.altitude = config.scoreToAltitude(highscore);
         }
 
         update() {
@@ -30,14 +28,14 @@ function createRibbon(camera) {
         }
 
         draw(ctx) {
-            if (this.altitude && camera.canFitIn(this)) {
+            if (camera.canFitIn(this) && this.altitude) {
                 super.draw(ctx);
                 const padding = config.relativePixel(5);
                 ctx.font = `${config.fontSize(14)}px Arial`;
                 ctx.textBaseline = "bottom";
                 ctx.textAlign = "left";
                 ctx.fillStyle = "#555";
-                ctx.fillText("Best: " + Math.floor(this.bestScore),
+                ctx.fillText("Best: " + Math.floor(highscore.highscore),
                     padding, this.y - padding);
             }
         }
