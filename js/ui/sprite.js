@@ -1,8 +1,4 @@
 define(["util/config"], config => {
-    // If pack is set to true, sprites will be loaded from a singular sprite
-    // sheet. Otherwise the images are loaded separately.
-    const pack = true;
-
     // Setup positions and dimensions of the sprites.
     const sheetConfig = (function () {
         const sheet = {};
@@ -151,7 +147,7 @@ define(["util/config"], config => {
     const spriteSheet = (function () {
         const i = new Image();
         i.src = "img/sprite.png";
-        return {img: i, conf: sheetConfig, legacy: {}};
+        return {img: i, conf: sheetConfig};
     })();
 
     // Get the position and dimension config of a sprite.
@@ -160,10 +156,7 @@ define(["util/config"], config => {
     };
 
     // Draw the sprite to the canvas.
-    spriteSheet.draw = function (ctx, sprite, src) {
-        if (!pack) {
-            return this.drawLegacy(ctx, sprite, src);
-        }
+    spriteSheet.draw = function(ctx, sprite, src) {
         if (!src) {
             src = sprite.src;
         }
@@ -175,30 +168,6 @@ define(["util/config"], config => {
         ctx.drawImage(this.img, conf.x, conf.y, conf.w, conf.h,
             sprite.x, sprite.y, sprite.w, sprite.h);
     };
-
-    // Load sprite images separately (only when pack=false).
-    spriteSheet.loadLegacy = function () {
-        Object.keys(this.conf).forEach(src => {
-            const img = new Image();
-            img.src = `img/slice/${src}.png`;
-            this.legacy[src] = img;
-        });
-    };
-    spriteSheet.drawLegacy = function (ctx, sprite, src) {
-        if (!src) {
-            src = sprite.src;
-        }
-        if (!this.legacy[src]) {
-            const img = new Image();
-            img.src = src;
-            this.legacy[src] = img;
-        }
-        ctx.drawImage(this.legacy[src], sprite.x, sprite.y, sprite.w, sprite.h);
-    };
-
-    if (!pack) {
-        spriteSheet.loadLegacy();
-    }
 
     // Save all instantiated sprites to a bottle. Once the window is resized,
     // it would be much easier to scale sprites here altogether.
