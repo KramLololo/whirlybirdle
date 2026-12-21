@@ -153,7 +153,7 @@ function createAndroid(input, camera) {
                     // If android is not about to die, update() receives a cheat
                     // command to perform any mid-air jump. To disable this debug
                     // feature, modify enableCheats to false.
-                    if (enableCheats && input.onKey(cheatKey)) {
+                    if (enableCheats && input.isKeyTapped(cheatKey)) {
                         this.jump();
                     }
                     break;
@@ -188,7 +188,7 @@ function createAndroid(input, camera) {
 
         applyHorizontalMovement(deltaFrames) {
             // Read horizontal input, only takes effect if the android is not about to die.
-            this.velocity.x = input.horizontalAxis() * config.moveVelocity;
+            this.velocity.x = input.horizontalAxis * config.moveVelocity;
             this.x = this.clampX(this.x + this.velocity.x * deltaFrames);
 
             // Flip the sprite based on velocity.x. If there isn't any input, the flip

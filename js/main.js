@@ -1,4 +1,4 @@
-require(["game", "util/config"], function (Game, config) {
+require(["game", "util/config", "util/input"], (Game, config, Input) => {
     const games = [];
     const playerHost = document.getElementById("players");
 
@@ -6,7 +6,16 @@ require(["game", "util/config"], function (Game, config) {
         const player = document.createElement("div");
         player.classList.add("player");
         playerHost.appendChild(player);
-        games.push(new Game(player));
+        switch (i) {
+            case 0:
+                games.push(new Game(player, Input.inputTypes.WASD));
+                break;
+            case 1:
+                games.push(new Game(player, Input.inputTypes.ARROWS));
+                break;
+            default:
+                games.push(new Game(player, Input.inputTypes.POINTER));
+        }
     }
 
     config.throttleFPS(now => {

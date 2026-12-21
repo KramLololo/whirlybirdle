@@ -1,7 +1,7 @@
 define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "ui/titlebar",
     "util/config", "util/input", "util/camera", "util/highscore"],
     function(createAndroid, createSpawns, createRibbon, createPanel,
-    createTitleBar, config, createInput, createCamera, highscore
+    createTitleBar, config, Input, createCamera, highscore
 ) {
     const pages = {
         HOME: "home",
@@ -43,13 +43,13 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "ui/titlebar",
     }
 
     return class Game {
-        constructor(container) {
+        constructor(container, inputType) {
             this.page = pages.HOME;
             this.frames = 0;
             this.gameOverAt = 0;
 
             this.workspace = new Workspace(container);
-            this.input = createInput(this.workspace.canvas);
+            this.input = new Input(this.workspace.canvas, inputType);
             this.camera = createCamera();
             this.android = createAndroid(this.input, this.camera);
             this.platforms = createSpawns(this.camera);
@@ -100,7 +100,7 @@ define(["ui/android", "ui/spawns", "ui/ribbon", "ui/panel", "ui/titlebar",
                 case pages.HOME:
                 case pages.GAME_OVER:
                     this.panel.update(deltaFrames);
-                    if (this.input.isSpaceTapped()) {
+                    if (this.input.isSpaceTapped) {
                         this.restart();
                     }
                     break;
